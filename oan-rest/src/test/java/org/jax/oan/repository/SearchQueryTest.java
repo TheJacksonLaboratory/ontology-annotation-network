@@ -30,6 +30,13 @@ class SearchQueryTest {
 	}
 
 	@Test
+	void localIdDropsPrefix() {
+		assertEquals("2200", SearchQuery.localId(" Gene:2200 "));
+		assertEquals("2200", SearchQuery.localId("NCBIGene:2200"));
+		assertEquals("fbn1", SearchQuery.localId("FBN1"));
+	}
+
+	@Test
 	void keyDropsCaseSpacesHyphens() {
 		assertEquals("loeysdietz", SearchQuery.key("Loeys- Dietz"));
 	}

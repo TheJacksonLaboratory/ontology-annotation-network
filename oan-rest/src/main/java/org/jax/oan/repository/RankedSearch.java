@@ -13,7 +13,8 @@ import java.util.Optional;
  *
  * <p>Each matching entity appears once, at its best tier:
  * <ol start="0">
- *   <li>id equals the query, or {@code mondo_id} does when enabled</li>
+ *   <li>id equals the query, or {@code mondo_id} does when enabled, or the id's local part equals the query's local
+ *   part, so {@code Gene:2200} and {@code 2200} both match {@code NCBIGene:2200}</li>
  *   <li>primary name equals the query</li>
  *   <li>a synonym equals the query</li>
  *   <li>primary name starts with the query</li>
@@ -50,6 +51,7 @@ final class RankedSearch {
 				+ " FROM " + ftsTable + " WHERE " + ftsTable + " MATCH ?"
 				+ " UNION ALL SELECT id, 0, NULL FROM " + table + " WHERE LOWER(id) = ?"
 				+ (matchMondoId ? " OR LOWER(mondo_id) = ?" : "")
+				+ " UNION ALL SELECT id, 0, NULL FROM " + table + " WHERE LOWER(SUBSTR(id, INSTR(id, ':') + 1)) = ?"
 				+ " UNION ALL SELECT id, 5, NULL FROM " + table + " WHERE LOWER(id) LIKE ?"
 				+ " UNION ALL SELECT id, CASE WHEN " + KEY + " = ? THEN 1 WHEN " + KEY + " LIKE ? THEN 3 ELSE 6 END, NULL"
 				+ " FROM " + table + " WHERE LOWER(name) LIKE ?"
@@ -133,6 +135,7 @@ final class RankedSearch {
 		if (matchMondoId) {
 			statement.setString(i++, q);
 		}
+		statement.setString(i++, SearchQuery.localId(query));
 		statement.setString(i++, "%" + q + "%");
 		statement.setString(i++, key);
 		statement.setString(i++, key + "%");
