@@ -18,7 +18,7 @@
     <maven.compiler.release>${java.version}</maven.compiler.release>
 
     <micronaut.version>4.10.24</micronaut.version>
-    <phenol.version>2.1.4</phenol.version>
+    <phenol.version>2.1.6</phenol.version>
   </properties>
 
   <modules>
