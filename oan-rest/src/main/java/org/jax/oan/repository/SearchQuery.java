@@ -27,6 +27,18 @@ final class SearchQuery {
 	}
 
 	/**
+	 * Takes the local part of an id-like query, the text after its last colon, so the prefix the user typed is ignored.
+	 *
+	 * @param query the text the user searched for.
+	 * @return the lowercase local part, such as {@code 2200} for {@code Gene:2200} or {@code 2200}; the whole stripped,
+	 * lowercased query if it has no colon.
+	 */
+	static String localId(String query) {
+		String q = query.strip().toLowerCase();
+		return q.substring(q.lastIndexOf(':') + 1);
+	}
+
+	/**
 	 * Normalizes text for exact and starts-with comparisons by lowercasing it and removing spaces and hyphens.
 	 *
 	 * @param text the text to normalize.

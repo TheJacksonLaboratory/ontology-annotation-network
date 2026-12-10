@@ -63,11 +63,14 @@ class GeneRepositoryTest implements TestPropertyProvider {
 			statement.execute("INSERT INTO gene VALUES ('NCBIGene:2201', 'FBN2')");
 			statement.execute("INSERT INTO gene VALUES ('NCBIGene:6323', 'SCN1A')");
 			statement.execute("INSERT INTO gene VALUES ('NCBIGene:11280', 'SCN11A')");
+			statement.execute("INSERT INTO gene VALUES ('NCBIGene:220082', 'CBY2')");
+			statement.execute("INSERT INTO gene VALUES ('NCBIGene:102467214', 'LINC02200')");
 			statement.execute("INSERT INTO gene_fts (gene_id, name, kind) SELECT id, name, 'primary' FROM gene");
 			for (String synonym : List.of("fibrillin 1", "MFS1", "FBN")) {
 				statement.execute("INSERT INTO gene_fts VALUES ('NCBIGene:2200', '" + synonym + "', 'synonym')");
 			}
 			statement.execute("INSERT INTO gene_fts VALUES ('NCBIGene:2201', 'fibrillin 2', 'synonym')");
+			statement.execute("INSERT INTO gene_fts VALUES ('NCBIGene:102467214', 'long intergenic non-protein coding RNA 2200', 'synonym')");
 			statement.execute("INSERT INTO disease_gene VALUES ('OMIM:092320', 'NCBIGene:7777')");
 			statement.execute("INSERT INTO disease_gene VALUES ('OMIM:092320', 'NCBIGene:9999')");
 			statement.execute("INSERT INTO gene_phenotype VALUES ('NCBIGene:9999', 'HP:000001')");
@@ -135,6 +138,8 @@ class GeneRepositoryTest implements TestPropertyProvider {
 	@Test void previousSymbolHit()        { assertEquals("NCBIGene:2200", ids("MFS1").get(0)); }
 	@Test void exactSynonymBeatsPrefix()  { assertEquals(List.of("NCBIGene:2200", "NCBIGene:2201"), ids("FBN").subList(0, 2)); }
 	@Test void exactIdRanksFirst()        { assertEquals("NCBIGene:2200", ids("NCBIGENE:2200").get(0)); }
+	@Test void idWithOtherPrefixRanksFirst() { assertEquals("NCBIGene:2200", ids("Gene:2200").get(0)); }
+	@Test void bareIdNumberRanksFirst()   { assertEquals("NCBIGene:2200", ids("2200").get(0)); }
 	@Test void hyphenatedSymbolExactFirst() { assertEquals("NCBIGene:3123", ids("HLA-DRB1").get(0)); }
 	@Test void exactSymbolTypedWithSeparatorRanksFirst() {
 		assertEquals("NCBIGene:6323", ids("SCN 1A").get(0));

@@ -179,6 +179,7 @@ class DiseaseRepositoryTest implements TestPropertyProvider {
 	@Test void exactSynonymBeatsPrimaryPrefix() { assertEquals(List.of("OMIM:105400", "ORPHA:64"), ids("ALS").subList(0, 2)); }
 	@Test void synonymOnlyHit()         { assertEquals("OMIM:154700", ids("MFS").get(0)); }
 	@Test void exactIdRanksFirst()      { assertEquals("OMIM:154700", ids("OMIM:154700").get(0)); assertTrue(ids("15470").contains("OMIM:154700")); }
+	@Test void bareIdNumberRanksFirst() { assertEquals("OMIM:154700", ids("154700").get(0)); assertEquals("OMIM:154700", ids("MIM:154700").get(0)); }
 	@Test void mondoIdFindsMappedDiseases() { assertEquals(Set.of("OMIM:154700", "ORPHA:558"), Set.copyOf(ids("MONDO:0007947").subList(0, 2))); }
 	@Test void substringHitsRankLast() {
 		assertEquals(List.of("OMIM:555555", "OMIM:092320", "ORPHA:2322"), ids("BAD"));
