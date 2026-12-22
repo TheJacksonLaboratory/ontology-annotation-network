@@ -48,7 +48,7 @@ class DiseaseRepositoryTest implements TestPropertyProvider {
 			statement.execute("CREATE TABLE medical_action (id TEXT PRIMARY KEY, name TEXT NOT NULL)");
 			statement.execute("CREATE TABLE medical_action_target (medical_action_id TEXT NOT NULL, phenotype_id TEXT NOT NULL, disease_id TEXT NOT NULL, relation TEXT NOT NULL, PRIMARY KEY (medical_action_id, phenotype_id, disease_id, relation))");
 			statement.execute("CREATE TABLE medical_action_annotation (medical_action_id TEXT NOT NULL, disease_id TEXT NOT NULL, phenotype_id TEXT NOT NULL, evidence TEXT NOT NULL, author TEXT, source TEXT, extension_id TEXT, extension_name TEXT)");
-			statement.execute("CREATE TABLE disease_phenotype (disease_id TEXT NOT NULL, phenotype_id TEXT NOT NULL, sex TEXT NOT NULL DEFAULT '', onset TEXT NOT NULL DEFAULT '', frequency TEXT NOT NULL DEFAULT '', sources TEXT NOT NULL)");
+			statement.execute("CREATE TABLE disease_phenotype (disease_id TEXT NOT NULL, phenotype_id TEXT NOT NULL, sex TEXT NOT NULL DEFAULT '', onset TEXT NOT NULL DEFAULT '', frequency TEXT NOT NULL DEFAULT '', sources TEXT NOT NULL, evidence TEXT NOT NULL DEFAULT '')");
 			statement.execute("CREATE TABLE disease_gene (disease_id TEXT NOT NULL, gene_id TEXT NOT NULL, PRIMARY KEY (disease_id, gene_id))");
 			statement.execute("CREATE VIRTUAL TABLE disease_fts USING fts5(disease_id UNINDEXED, name, kind UNINDEXED, tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3')");
 
@@ -73,6 +73,7 @@ class DiseaseRepositoryTest implements TestPropertyProvider {
 				statement.execute("INSERT INTO disease_fts VALUES ('ORPHA:558', '" + synonym + "', 'synonym')");
 			}
 			statement.execute("INSERT INTO phenotype VALUES ('HP:000001', 'short stature', '')");
+			statement.execute("INSERT INTO phenotype VALUES ('HP:000003', 'tall stature', '')");
 			statement.execute("INSERT INTO gene VALUES ('NCBIGene:9999', 'TX2')");
 			statement.execute("INSERT INTO gene VALUES ('NCBIGene:7777', 'MNN')");
 			statement.execute("INSERT INTO medical_action VALUES ('MAXO:0001001', 'gene therapy')");
@@ -81,7 +82,8 @@ class DiseaseRepositoryTest implements TestPropertyProvider {
 			statement.execute("INSERT INTO medical_action_target VALUES ('MAXO:0030018', 'HP:000001', 'OMIM:555555', 'TREATS')");
 			statement.execute("INSERT INTO medical_action_annotation VALUES ('MAXO:0001001', 'OMIM:555555', 'HP:000001', 'TAS', 'fake author', 'PMID:99999', '', '')");
 			statement.execute("INSERT INTO medical_action_annotation VALUES ('MAXO:0030018', 'OMIM:555555', 'HP:000001', 'TAS', 'fake authors', 'PMID:99999', '', '')");
-			statement.execute("INSERT INTO disease_phenotype VALUES ('OMIM:092320', 'HP:000001', 'female', '', '1/1', '')");
+			statement.execute("INSERT INTO disease_phenotype VALUES ('OMIM:092320', 'HP:000001', 'female', '', '1/1', '', '')");
+			statement.execute("INSERT INTO disease_phenotype VALUES ('OMIM:092320', 'HP:000003', '', '', '', 'PMID:1', 'PCS')");
 			statement.execute("INSERT INTO disease_gene VALUES ('OMIM:092320', 'NCBIGene:7777')");
 			statement.execute("INSERT INTO disease_gene VALUES ('OMIM:092320', 'NCBIGene:9999')");
 		}
@@ -103,9 +105,11 @@ class DiseaseRepositoryTest implements TestPropertyProvider {
 	void findPhenotypesByDisease() {
 		Collection<PhenotypeExtended> phenotypes = diseaseRepository.findPhenotypesByDisease(TermId.of("OMIM:092320"));
 		List<PhenotypeExtended> expected = List.of(
-				new PhenotypeExtended(TermId.of("HP:000001"), "short stature", "", new PhenotypeMetadata("female", "", "1/1", List.of()))
+				new PhenotypeExtended(TermId.of("HP:000001"), "short stature", "", new PhenotypeMetadata("female", "", "1/1", List.of(), List.of())),
+				new PhenotypeExtended(TermId.of("HP:000003"), "tall stature", "", new PhenotypeMetadata("", "", "", List.of("PMID:1"), List.of("PCS")))
 		);
 
+		assertEquals(2, phenotypes.size());
 		assertTrue(phenotypes.containsAll(expected));
 	}
 

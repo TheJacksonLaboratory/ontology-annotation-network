@@ -88,6 +88,16 @@ public class DiseaseRepository {
 	}
 
 	/**
+	 * Splits a {@code ;}-joined column value into its parts.
+	 *
+	 * @param joined the joined value, such as {@code "PCS;IEA"}.
+	 * @return the non-blank parts in order; empty if {@code joined} is empty.
+	 */
+	static List<String> splitJoined(String joined) {
+		return Arrays.stream(joined.split(";")).filter(s -> !s.isBlank()).toList();
+	}
+
+	/**
 	 * Give me all the phenotypes that manifest in this disease.
 	 * @param termId the termId of the disease
 	 * @return List of diseases or empty list
@@ -96,15 +106,14 @@ public class DiseaseRepository {
 		List<PhenotypeExtended> phenotypes = new ArrayList<>();
 		try (Connection connection = connectionProvider.connection();
 			 PreparedStatement statement = connection.prepareStatement(
-				"SELECT p.id, p.name, p.category, dp.sex, dp.onset, dp.frequency, dp.sources " +
+				"SELECT p.id, p.name, p.category, dp.sex, dp.onset, dp.frequency, dp.sources, dp.evidence " +
 						"FROM disease_phenotype dp JOIN phenotype p ON p.id = dp.phenotype_id WHERE dp.disease_id = ?")) {
 			statement.setString(1, termId.getValue());
 			try (ResultSet rs = statement.executeQuery()) {
 				while (rs.next()) {
-					List<String> sources = Arrays.stream(rs.getString("sources").split(";"))
-							.filter(s -> !s.isBlank()).toList();
 					PhenotypeMetadata metadata = new PhenotypeMetadata(rs.getString("sex"), rs.getString("onset"),
-							rs.getString("frequency"), sources);
+							rs.getString("frequency"), splitJoined(rs.getString("sources")),
+							splitJoined(rs.getString("evidence")));
 					phenotypes.add(new PhenotypeExtended(TermId.of(rs.getString("id")), rs.getString("name"),
 							rs.getString("category"), metadata));
 				}
