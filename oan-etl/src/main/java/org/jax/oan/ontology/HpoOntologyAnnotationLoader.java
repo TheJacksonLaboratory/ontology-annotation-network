@@ -286,14 +286,15 @@ public class HpoOntologyAnnotationLoader implements OntologyAnnotationLoader {
 				String onset = line.onset().map(HpoOnset::id).map(TermId::getValue).orElse("");
 				String frequency = formatFrequency(line.frequency(), ontology);
 				String sources = formatSources(line.annotationReferences());
+				String evidence = formatEvidence(line.annotationReferences());
 				String sex = "";
 				if (line.sex() != null) {
 					sex = line.sex().toString();
 				}
-				rows.add(new Object[]{line.diseaseId().toString(), line.phenotypeTermId().getValue(), sex, onset, frequency, sources});
+				rows.add(new Object[]{line.diseaseId().toString(), line.phenotypeTermId().getValue(), sex, onset, frequency, sources, evidence});
 			}
 			sqliteWriter.batchInsert(
-					"INSERT INTO disease_phenotype (disease_id, phenotype_id, sex, onset, frequency, sources) VALUES (?, ?, ?, ?, ?, ?)",
+					"INSERT INTO disease_phenotype (disease_id, phenotype_id, sex, onset, frequency, sources, evidence) VALUES (?, ?, ?, ?, ?, ?, ?)",
 					rows);
 			logger.info("Done.");
 	}
@@ -382,6 +383,16 @@ public class HpoOntologyAnnotationLoader implements OntologyAnnotationLoader {
 	static String formatSources(List<AnnotationReference> sources){
 		final String joinedSources = sources.stream().map(AnnotationReference::id).map(TermId::getValue).collect(Collectors.joining(";"));
 		return  joinedSources.length() > 1 ? joinedSources : "UNKNOWN";
+	}
+
+	/**
+	 * Joins the evidence codes of annotation references into a single string.
+	 *
+	 * @param refs the annotation references to read evidence codes from.
+	 * @return the distinct evidence code names separated by {@code ;} in order first seen, or an empty string when there are none.
+	 */
+	static String formatEvidence(List<AnnotationReference> refs){
+		return refs.stream().map(r -> r.evidenceCode().name()).distinct().collect(Collectors.joining(";"));
 	}
 
 	static String formatFrequency(String frequency, Ontology ontology){
