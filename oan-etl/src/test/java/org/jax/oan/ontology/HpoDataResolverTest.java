@@ -20,6 +20,7 @@ class HpoDataResolverTest {
 		assertEquals(dataResolver.phenotypeAnnotations(), dataDirectory.resolve("phenotype.hpoa"));
 		assertEquals(dataResolver.loinc(), dataDirectory.resolve("loinc2hpo-annotations-merged.tsv"));
 		assertEquals(dataResolver.maxoa(), dataDirectory.resolve("maxo-annotations.tsv"));
+		assertEquals(dataResolver.orphaInheritance(), dataDirectory.resolve("en_product9_ages.xml"));
 		assertEquals(dataDirectory, dataResolver.dataDirectory());
 	}
 

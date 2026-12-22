@@ -20,6 +20,9 @@ wget -P $1 --no-use-server-timestamps https://github.com/monarch-initiative/MAxO
 # ORPHANET 2 GENE
 wget -P $1 --no-use-server-timestamps https://www.orphadata.com/data/xml/en_product6.xml
 
+# ORPHANET INHERITANCE
+wget -P $1 --no-use-server-timestamps https://www.orphadata.com/data/xml/en_product9_ages.xml
+
 # GENE INFO
 wget -P $1 --no-use-server-timestamps https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt
 
