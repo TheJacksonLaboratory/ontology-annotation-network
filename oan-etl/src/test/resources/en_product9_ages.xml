@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<JDBOR date="2026-01-01 00:00:00" version="1.0" copyright="test fixture">
+  <DisorderList count="5">
+    <Disorder id="1" class="Disorder">
+      <Name lang="en">Two modes</Name>
+      <DisorderAverageAgeOfOnsetAssociationList count="1">
+        <DisorderAverageAgeOfOnsetAssociation id="10" class="DisorderAverageAgeOfOnsetAssociation">
+          <AverageAgeOfOnset id="20" class="AverageAgeOfOnset">
+            <Name lang="en">Neonatal</Name>
+          </AverageAgeOfOnset>
+        </DisorderAverageAgeOfOnsetAssociation>
+      </DisorderAverageAgeOfOnsetAssociationList>
+      <DisorderTypeOfInheritanceAssociationList count="3">
+        <DisorderTypeOfInheritanceAssociation id="11" class="DisorderTypeOfInheritanceAssociation">
+          <TypeOfInheritance id="21" class="TypeOfInheritance">
+            <Name lang="en">Autosomal recessive</Name>
+          </TypeOfInheritance>
+        </DisorderTypeOfInheritanceAssociation>
+        <DisorderTypeOfInheritanceAssociation id="12" class="DisorderTypeOfInheritanceAssociation">
+          <TypeOfInheritance id="22" class="TypeOfInheritance">
+            <Name lang="en">Autosomal dominant</Name>
+          </TypeOfInheritance>
+        </DisorderTypeOfInheritanceAssociation>
+        <DisorderTypeOfInheritanceAssociation id="13" class="DisorderTypeOfInheritanceAssociation">
+          <TypeOfInheritance id="23" class="TypeOfInheritance">
+            <Name lang="en">Autosomal recessive</Name>
+          </TypeOfInheritance>
+        </DisorderTypeOfInheritanceAssociation>
+      </DisorderTypeOfInheritanceAssociationList>
+      <OrphaCode>99999</OrphaCode>
+    </Disorder>
+    <Disorder id="2" class="Disorder">
+      <Name lang="en">Not applicable only</Name>
+      <DisorderTypeOfInheritanceAssociationList count="1">
+        <DisorderTypeOfInheritanceAssociation id="14" class="DisorderTypeOfInheritanceAssociation">
+          <TypeOfInheritance id="24" class="TypeOfInheritance">
+            <Name lang="en">Not applicable</Name>
+          </TypeOfInheritance>
+        </DisorderTypeOfInheritanceAssociation>
+      </DisorderTypeOfInheritanceAssociationList>
+      <OrphaCode>88881</OrphaCode>
+    </Disorder>
+    <Disorder id="3" class="Disorder">
+      <Name lang="en">Unknown and dominant</Name>
+      <DisorderTypeOfInheritanceAssociationList count="2">
+        <DisorderTypeOfInheritanceAssociation id="15" class="DisorderTypeOfInheritanceAssociation">
+          <TypeOfInheritance id="25" class="TypeOfInheritance">
+            <Name lang="en">Unknown</Name>
+          </TypeOfInheritance>
+        </DisorderTypeOfInheritanceAssociation>
+        <DisorderTypeOfInheritanceAssociation id="16" class="DisorderTypeOfInheritanceAssociation">
+          <TypeOfInheritance id="26" class="TypeOfInheritance">
+            <Name lang="en">Autosomal dominant</Name>
+          </TypeOfInheritance>
+        </DisorderTypeOfInheritanceAssociation>
+      </DisorderTypeOfInheritanceAssociationList>
+      <OrphaCode>88882</OrphaCode>
+    </Disorder>
+    <Disorder id="4" class="Disorder">
+      <Name lang="en">Unmapped value</Name>
+      <DisorderTypeOfInheritanceAssociationList count="1">
+        <DisorderTypeOfInheritanceAssociation id="17" class="DisorderTypeOfInheritanceAssociation">
+          <TypeOfInheritance id="27" class="TypeOfInheritance">
+            <Name lang="en">Something new</Name>
+          </TypeOfInheritance>
+        </DisorderTypeOfInheritanceAssociation>
+      </DisorderTypeOfInheritanceAssociationList>
+      <OrphaCode>88883</OrphaCode>
+    </Disorder>
+    <Disorder id="5" class="Disorder">
+      <Name lang="en">Onset only</Name>
+      <DisorderAverageAgeOfOnsetAssociationList count="1">
+        <DisorderAverageAgeOfOnsetAssociation id="18" class="DisorderAverageAgeOfOnsetAssociation">
+          <AverageAgeOfOnset id="28" class="AverageAgeOfOnset">
+            <Name lang="en">Autosomal dominant</Name>
+          </AverageAgeOfOnset>
+        </DisorderAverageAgeOfOnsetAssociation>
+      </DisorderAverageAgeOfOnsetAssociationList>
+      <OrphaCode>88884</OrphaCode>
+    </Disorder>
+  </DisorderList>
+</JDBOR>

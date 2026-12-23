@@ -175,7 +175,7 @@ class HpoOntologyAnnotationLoaderTest {
 		try (var statement = sqliteWriter.connection().createStatement()) {
 			var all = statement.executeQuery("SELECT COUNT(*) AS c FROM disease_phenotype");
 			all.next();
-			assertEquals(6, all.getInt("c"));
+			assertEquals(8, all.getInt("c"));
 
 			var filtered = statement.executeQuery(
 					"SELECT COUNT(*) AS c FROM disease_phenotype WHERE disease_id = 'OMIM:609153'");
@@ -185,7 +185,37 @@ class HpoOntologyAnnotationLoaderTest {
 			var orpha = statement.executeQuery(
 					"SELECT COUNT(*) AS c FROM disease_phenotype WHERE disease_id = 'ORPHA:99999'");
 			orpha.next();
-			assertEquals(1, orpha.getInt("c"));
+			assertEquals(3, orpha.getInt("c"));
+		}
+	}
+
+	@Test
+	void orphanetInheritanceAddsMissingModesOnly() throws Exception {
+		try (var statement = sqliteWriter.connection().createStatement()) {
+			var rs = statement.executeQuery(
+					"SELECT phenotype_id, sex, onset, frequency, sources, evidence FROM disease_phenotype "
+							+ "WHERE disease_id = 'ORPHA:99999' AND phenotype_id IN ('HP:0000006', 'HP:0000007') ORDER BY phenotype_id");
+			assertTrue(rs.next());
+			assertEquals("HP:0000006", rs.getString("phenotype_id"));
+			assertEquals("PMID:00000000", rs.getString("sources"));
+			assertEquals("PCS", rs.getString("evidence"));
+			assertTrue(rs.next());
+			assertEquals("HP:0000007", rs.getString("phenotype_id"));
+			assertEquals("", rs.getString("sex"));
+			assertEquals("", rs.getString("onset"));
+			assertEquals("", rs.getString("frequency"));
+			assertEquals("ORPHA:99999", rs.getString("sources"));
+			assertEquals("TAS", rs.getString("evidence"));
+			assertFalse(rs.next());
+		}
+	}
+
+	@Test
+	void orphanetInheritanceSkipsDiseasesNotInDiseaseData() throws Exception {
+		try (var statement = sqliteWriter.connection().createStatement()) {
+			var rs = statement.executeQuery("SELECT COUNT(*) AS c FROM disease_phenotype WHERE disease_id = 'ORPHA:88882'");
+			rs.next();
+			assertEquals(0, rs.getInt("c"));
 		}
 	}
 
