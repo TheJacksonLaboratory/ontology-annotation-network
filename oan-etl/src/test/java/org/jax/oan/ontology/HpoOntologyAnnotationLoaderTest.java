@@ -48,6 +48,30 @@ class HpoOntologyAnnotationLoaderTest {
 	}
 
 	@Test
+	void diseaseToPhenotypeStoresEvidence() throws Exception {
+		try (var statement = sqliteWriter.connection().createStatement()) {
+			var rs = statement.executeQuery(
+				"SELECT evidence FROM disease_phenotype WHERE disease_id = 'OMIM:609153' AND phenotype_id = 'HP:0000002'");
+			assertTrue(rs.next());
+			assertEquals("IEA", rs.getString("evidence"));
+			rs = statement.executeQuery(
+				"SELECT evidence FROM disease_phenotype WHERE disease_id = 'OMIM:609153' AND phenotype_id = 'HP:0000003'");
+			assertTrue(rs.next());
+			assertEquals("PCS", rs.getString("evidence"));
+		}
+	}
+
+	@Test
+	void formatEvidenceIsDistinctAndOrdered() {
+		var refs = List.of(
+			AnnotationReference.of(TermId.of("PMID:1"), EvidenceCode.PCS),
+			AnnotationReference.of(TermId.of("PMID:2"), EvidenceCode.PCS),
+			AnnotationReference.of(TermId.of("OMIM:3"), EvidenceCode.IEA));
+		assertEquals("PCS;IEA", HpoOntologyAnnotationLoader.formatEvidence(refs));
+		assertEquals("", HpoOntologyAnnotationLoader.formatEvidence(List.of()));
+	}
+
+	@Test
 	void phenotypes() throws Exception {
 		try (var statement = sqliteWriter.connection().createStatement()) {
 			var all = statement.executeQuery("SELECT COUNT(*) AS c FROM phenotype");

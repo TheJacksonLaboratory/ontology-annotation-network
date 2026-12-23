@@ -10,7 +10,7 @@ public final class SqliteSchema {
 			"CREATE TABLE gene (id TEXT PRIMARY KEY, name TEXT NOT NULL)",
 			"CREATE TABLE assay (id TEXT PRIMARY KEY, name TEXT NOT NULL, scale TEXT)",
 			"CREATE TABLE medical_action (id TEXT PRIMARY KEY, name TEXT NOT NULL)",
-			"CREATE TABLE disease_phenotype (disease_id TEXT NOT NULL, phenotype_id TEXT NOT NULL, sex TEXT NOT NULL DEFAULT '', onset TEXT NOT NULL DEFAULT '', frequency TEXT NOT NULL DEFAULT '', sources TEXT NOT NULL)",
+			"CREATE TABLE disease_phenotype (disease_id TEXT NOT NULL, phenotype_id TEXT NOT NULL, sex TEXT NOT NULL DEFAULT '', onset TEXT NOT NULL DEFAULT '', frequency TEXT NOT NULL DEFAULT '', sources TEXT NOT NULL, evidence TEXT NOT NULL DEFAULT '')",
 			"CREATE TABLE disease_gene (disease_id TEXT NOT NULL, gene_id TEXT NOT NULL, PRIMARY KEY (disease_id, gene_id))",
 			"CREATE TABLE gene_phenotype (gene_id TEXT NOT NULL, phenotype_id TEXT NOT NULL, PRIMARY KEY (gene_id, phenotype_id))",
 			"CREATE TABLE assay_phenotype (assay_id TEXT NOT NULL, phenotype_id TEXT NOT NULL, outcome TEXT, PRIMARY KEY (assay_id, phenotype_id))",
