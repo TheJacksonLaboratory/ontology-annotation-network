@@ -27,7 +27,7 @@ wget -P $1 --no-use-server-timestamps https://www.orphadata.com/data/xml/en_prod
 wget -P $1 --no-use-server-timestamps https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt
 
 # PHENOTYPE HPOA
-wget https://github.com/obophenotype/human-phenotype-ontology/releases/latest/download/phenotype.hpoa -O $1phenotype.hpoa
+wget https://github.com/obophenotype/human-phenotype-ontology/releases/latest/download/phenotype.hpoa -O "${1%/}/phenotype.hpoa"
 
 # EXIT
 exit 0;
