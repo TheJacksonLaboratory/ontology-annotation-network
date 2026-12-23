@@ -21,6 +21,7 @@ import org.monarchinitiative.phenol.ontology.data.TermId;
 @Controller("/annotation")
 @ExecuteOn(TaskExecutors.BLOCKING)
 @SerdeImport(Disease.class)
+@SerdeImport(PhenotypeDisease.class)
 @SerdeImport(Gene.class)
 @SerdeImport(Phenotype.class)
 @SerdeImport(PhenotypeExtended.class)

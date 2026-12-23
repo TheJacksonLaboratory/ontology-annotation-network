@@ -1,5 +1,6 @@
 package org.jax.oan.controller;
 
+import io.micronaut.context.annotation.Property;
 import io.micronaut.http.server.types.files.SystemFile;
 import io.micronaut.runtime.EmbeddedApplication;
 import io.micronaut.test.annotation.MockBean;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.monarchinitiative.phenol.ontology.data.TermId;
 
 import static org.hamcrest.CoreMatchers.*;
+import static org.hamcrest.Matchers.empty;
 
 import java.io.File;
 import java.io.IOException;
@@ -30,6 +32,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @MicronautTest
+@Property(name = "micronaut.serde.serialization.inclusion", value = "ALWAYS")
 class AnnotationControllerTest {
 
 	@Inject
@@ -57,14 +60,35 @@ class AnnotationControllerTest {
 	}
 
 	@Test
+	void positive_by_disease_phenotype_evidence(RequestSpecification spec) throws OntologyAnnotationNetworkException {
+		PhenotypeExtended phenotype = new PhenotypeExtended(TermId.of("HP:099233"), "Long legs", "limbs",
+				new PhenotypeMetadata("", "", "", List.of("PMID:1"), List.of("PCS", "TAS")));
+		when(diseaseService.findAll(TermId.of("OMIM:039294")))
+				.thenReturn(new DiseaseAnnotationDto(TestData.diseases().get(0), Map.of("limbs", List.of(phenotype)), genes(), List.of()));
+		spec.when().get("/api/network/annotation/OMIM:039294").then()
+				.statusCode(200)
+				.body("categories.limbs[0].metadata.keySet()", hasItems("sex", "onset", "frequency", "sources", "evidence"))
+				.body("categories.limbs[0].metadata.evidence", hasItems("PCS", "TAS"));
+	}
+
+	@Test
 	void positive_by_phenotype(RequestSpecification spec) {
+		var diseases = List.of(new PhenotypeDisease(TermId.of("MONDO:099233"), "Really bad one", "MONDO:099233",
+						List.of(new Phenotype(TermId.of("HP:0000006"), "Autosomal dominant inheritance")), List.of("PCS")),
+				new PhenotypeDisease(TermId.of("DECIPHER:434444"), "Kinda bad one", "DECIPHER:434444", null, null));
 		when(phenotypeService.findAll(TermId.of("HP:0000001")))
-				.thenReturn(new PhenotypeAnnotationDto(diseases(), genes(), assays(), List.of()));
+				.thenReturn(new PhenotypeAnnotationDto(diseases, genes(), assays(), List.of()));
 		spec.when().get("/api/network/annotation/HP:0000001").then()
 				.statusCode(200)
 				.body("diseases.id", hasItems("MONDO:099233", "DECIPHER:434444"))
 				.body("genes.id", hasItems("NCBIGene:00093", "NCBIGene:02002"))
-				.body("assays.id", hasItem("LOINC:55555"));
+				.body("assays.id", hasItem("LOINC:55555"))
+				.body("diseases[0].keySet()", hasItems("id", "name", "mondoId", "inheritance", "evidence"))
+				.body("diseases[0].inheritance[0].id", equalTo("HP:0000006"))
+				.body("diseases[0].inheritance[0].name", equalTo("Autosomal dominant inheritance"))
+				.body("diseases[0].evidence", hasItem("PCS"))
+				.body("diseases[1].inheritance", empty())
+				.body("diseases[1].evidence", empty());
 
 	}
 
