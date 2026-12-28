@@ -28,7 +28,7 @@ public class HpoDataResolver {
 	private void validateHpoFiles() throws OntologyAnnotationNetworkException {
 		boolean error = false;
 		List<Path> requiredFiles = List.of(hpJson(), hgncCompleteSet(), mim2geneMedgen(), phenotypeAnnotations(),
-				orpha2Gene(), loinc(), maxoa());
+				orpha2Gene(), orphaInheritance(), loinc(), maxoa());
 		for (Path file : requiredFiles) {
 			if (!Files.isRegularFile(file)) {
 				LOGGER.error("Missing required file `{}` in `{}`.", file.toFile().getName(), dataDirectory.toAbsolutePath());
@@ -63,6 +63,10 @@ public class HpoDataResolver {
 
 	public Path orpha2Gene(){
 		return dataDirectory.resolve("en_product6.xml");
+	}
+
+	public Path orphaInheritance(){
+		return dataDirectory.resolve("en_product9_ages.xml");
 	}
 
 	public Path loinc(){

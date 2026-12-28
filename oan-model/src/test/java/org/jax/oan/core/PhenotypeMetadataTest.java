@@ -23,4 +23,14 @@ class PhenotypeMetadataTest {
 		assertEquals(pm, pmOther);
 	}
 
+	@Test
+	void nullEvidenceBecomesEmpty(){
+		assertEquals(List.of(), new PhenotypeMetadata("", "", "", null, null).evidence());
+	}
+
+	@Test
+	void fourArgConstructorDefaultsEvidence(){
+		assertEquals(List.of(), new PhenotypeMetadata("", "", "", List.of("PMID:1")).evidence());
+	}
+
 }

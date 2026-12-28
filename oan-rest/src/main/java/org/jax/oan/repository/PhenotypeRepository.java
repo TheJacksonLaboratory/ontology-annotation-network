@@ -53,6 +53,76 @@ public class PhenotypeRepository {
 		return diseases;
 	}
 
+	private static final String INHERITANCE_ROOT = "HP:0000005";
+	private static final String INHERITANCE_QUALIFIER = "HP:0034335";
+
+	/**
+	 * Finds the diseases that manifest a phenotype or its descendants, each with its modes of
+	 * inheritance and the evidence codes of its annotations to that phenotype subtree.
+	 * Modes of inheritance are the disease's own annotations to descendants of {@code HP:0000005},
+	 * excluding {@code HP:0000005} itself and the inheritance qualifier {@code HP:0034335} subtree.
+	 *
+	 * @param termId the termId of the phenotype.
+	 * @return the diseases with inheritance sorted by id and evidence codes sorted; an empty list if
+	 *         the disease lookup fails. If the inheritance or evidence lookup fails, the diseases are
+	 *         still returned with whatever was read before the failure and empty values otherwise.
+	 */
+	public Collection<PhenotypeDisease> findDiseaseAnnotationsByTerm(TermId termId) {
+		Collection<Disease> diseases = findDiseasesByTerm(termId);
+		if (diseases.isEmpty()) {
+			return Collections.emptyList();
+		}
+		Map<String, List<Phenotype>> inheritance = new HashMap<>();
+		Map<String, SortedSet<String>> evidence = new HashMap<>();
+		try (Connection connection = connectionProvider.connection();
+			 PreparedStatement modes = connection.prepareStatement(
+					 "WITH RECURSIVE modes(id) AS (" +
+							 "SELECT ? UNION SELECT pc.child_id FROM phenotype_child pc JOIN modes m ON pc.parent_id = m.id" +
+							 "), qualifiers(id) AS (" +
+							 "SELECT ? UNION SELECT pc.child_id FROM phenotype_child pc JOIN qualifiers q ON pc.parent_id = q.id" +
+							 "), descendants(id) AS (" +
+							 "SELECT ? UNION SELECT pc.child_id FROM phenotype_child pc JOIN descendants d ON pc.parent_id = d.id" +
+							 ") " +
+							 "SELECT DISTINCT dp.disease_id, p.id, p.name " +
+							 "FROM disease_phenotype dp JOIN phenotype p ON p.id = dp.phenotype_id " +
+							 "WHERE dp.phenotype_id IN (SELECT id FROM modes) " +
+							 "AND dp.phenotype_id NOT IN (SELECT id FROM qualifiers) " +
+							 "AND dp.phenotype_id <> ? " +
+							 "AND dp.disease_id IN (SELECT dq.disease_id FROM disease_phenotype dq " +
+							 "WHERE dq.phenotype_id IN (SELECT id FROM descendants)) " +
+							 "ORDER BY p.id");
+			 PreparedStatement codes = connection.prepareStatement(DESCENDANTS_CTE +
+					 "SELECT dp.disease_id, dp.evidence FROM disease_phenotype dp " +
+					 "WHERE dp.phenotype_id IN (SELECT id FROM descendants)")) {
+			modes.setString(1, INHERITANCE_ROOT);
+			modes.setString(2, INHERITANCE_QUALIFIER);
+			modes.setString(3, termId.getValue());
+			modes.setString(4, INHERITANCE_ROOT);
+			try (ResultSet rs = modes.executeQuery()) {
+				while (rs.next()) {
+					inheritance.computeIfAbsent(rs.getString("disease_id"), k -> new ArrayList<>())
+							.add(new Phenotype(TermId.of(rs.getString("id")), rs.getString("name")));
+				}
+			}
+			codes.setString(1, termId.getValue());
+			try (ResultSet rs = codes.executeQuery()) {
+				while (rs.next()) {
+					evidence.computeIfAbsent(rs.getString("disease_id"), k -> new TreeSet<>())
+							.addAll(DiseaseRepository.splitJoined(rs.getString("evidence")));
+				}
+			}
+		} catch (Exception e) {
+			log.warn("Repository query failed", e);
+		}
+		List<PhenotypeDisease> annotated = new ArrayList<>();
+		for (Disease disease : diseases) {
+			annotated.add(new PhenotypeDisease(TermId.of(disease.getId()), disease.getName(), disease.getMondoId(),
+					inheritance.get(disease.getId()),
+					evidence.containsKey(disease.getId()) ? new ArrayList<>(evidence.get(disease.getId())) : null));
+		}
+		return annotated;
+	}
+
 	/**
 	 * Give me all the genes that are expressed in diseases that manifest this phenotype and its descendants.
 	 * @param termId the termId of the phenotype

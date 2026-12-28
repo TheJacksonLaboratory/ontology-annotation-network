@@ -31,8 +31,8 @@ class PhenotypeServiceTest {
 
 	@ParameterizedTest
 	@MethodSource
-	void test_find_all(TermId id, List<Disease> diseases, List<Gene> genes, List<Assay> assays){
-		when(phenotypeRepository.findDiseasesByTerm(id)).thenReturn(diseases);
+	void test_find_all(TermId id, List<PhenotypeDisease> diseases, List<Gene> genes, List<Assay> assays){
+		when(phenotypeRepository.findDiseaseAnnotationsByTerm(id)).thenReturn(diseases);
 		when(phenotypeRepository.findGenesByTerm(id)).thenReturn(genes);
 		when(phenotypeRepository.findAssaysByTerm(id)).thenReturn(assays);
 
@@ -45,8 +45,8 @@ class PhenotypeServiceTest {
 	private static Stream<Arguments> test_find_all(){
 		return Stream.of(
 				Arguments.of(TermId.of("HP:099233"), List.of(
-						new Disease(TermId.of("MONDO:099233"),"Really bad one", "", ""),
-						new Disease(TermId.of("DECIPHER:434444"),"Kinda bad one", "MONDO:000001", "Rare Mondo.")
+						new PhenotypeDisease(TermId.of("MONDO:099233"),"Really bad one", "", List.of(), List.of()),
+						new PhenotypeDisease(TermId.of("DECIPHER:434444"),"Kinda bad one", "MONDO:000001", List.of(), List.of("PCS"))
 				), List.of(
 						new Gene(TermId.of("NCBIGene:900"),"TCL")
 				), List.of(

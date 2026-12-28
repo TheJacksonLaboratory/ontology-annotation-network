@@ -17,7 +17,7 @@ public class PhenotypeService {
 	}
 
 	public PhenotypeAnnotationDto findAll(TermId termId){
-		Collection<Disease> diseases = this.phenotypeRepository.findDiseasesByTerm(termId);
+		Collection<PhenotypeDisease> diseases = this.phenotypeRepository.findDiseaseAnnotationsByTerm(termId);
 		Collection<Gene> genes = this.phenotypeRepository.findGenesByTerm(termId);
 		Collection<Assay> assays = this.phenotypeRepository.findAssaysByTerm(termId);
 		Collection<MedicalActionSourceExtended> medicalActions = this.phenotypeRepository.findMedicalActionsByTerm(termId);

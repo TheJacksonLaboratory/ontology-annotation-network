@@ -78,6 +78,8 @@ public class HpoOntologyAnnotationLoader implements OntologyAnnotationLoader {
 		stage = logElapsed("Phenotype to phenotype", stage);
 		diseaseToPhenotype(diseases, hpoOntology);
 		stage = logElapsed("Disease to phenotype", stage);
+		orphanetInheritance(OrphanetInheritance.read(dataResolver.orphaInheritance()), diseases);
+		stage = logElapsed("Orphanet inheritance", stage);
 		geneToPhenotype(associations);
 		stage = logElapsed("Gene to phenotype", stage);
 		diseaseToGene(associations);
@@ -297,6 +299,34 @@ public class HpoOntologyAnnotationLoader implements OntologyAnnotationLoader {
 					"INSERT INTO disease_phenotype (disease_id, phenotype_id, sex, onset, frequency, sources, evidence) VALUES (?, ?, ?, ?, ?, ?, ?)",
 					rows);
 			logger.info("Done.");
+	}
+
+	/**
+	 * Loads Orphanet modes of inheritance as disease to phenotype relationships.
+	 *
+	 * <p>Rows are added only for ORPHA diseases present in {@code diseases} and only for modes the disease is not
+	 * already annotated with. Each row has an empty sex, onset and frequency, the disease id as its source and
+	 * evidence code {@code TAS}.
+	 *
+	 * @param modes the HPO mode of inheritance ids keyed by ORPHA disease id.
+	 * @param diseases the loaded disease annotations.
+	 */
+	void orphanetInheritance(Map<String, List<String>> modes, HpoaDiseaseDataContainer diseases){
+		logger.info("Loading Orphanet Inheritance...");
+		List<Object[]> rows = new ArrayList<>();
+		diseases.diseaseData().stream().distinct().forEach(d -> {
+			String id = d.id().toString();
+			Set<String> annotated = d.annotationLines().stream().map(l -> l.phenotypeTermId().getValue()).collect(Collectors.toSet());
+			for (String mode : modes.getOrDefault(id, List.of())) {
+				if (!annotated.contains(mode)) {
+					rows.add(new Object[]{id, mode, "", "", "", id, "TAS"});
+				}
+			}
+		});
+		sqliteWriter.batchInsert(
+				"INSERT INTO disease_phenotype (disease_id, phenotype_id, sex, onset, frequency, sources, evidence) VALUES (?, ?, ?, ?, ?, ?, ?)",
+				rows);
+		logger.info("Done.");
 	}
 
 	void geneToPhenotype(HpoAssociationData associations){
